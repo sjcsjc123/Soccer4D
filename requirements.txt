@@ -1,0 +1,22 @@
+# Core numerical & computer vision
+numpy>=1.24,<3
+scipy>=1.10
+opencv-python>=4.8
+Pillow>=10.0
+PyYAML>=6.0
+tqdm>=4.66
+requests>=2.31
+matplotlib>=3.7
+
+# Deep learning & unified detector / SMPL-X mesh recovery
+torch>=2.4
+torchvision>=0.19
+ultralytics>=8.4.0
+roma>=1.5
+smplx>=0.1.28
+
+# Camera calibration (PnLCalib)
+shapely>=2.0
+
+# Windows does not ship an IANA time zone database
+tzdata; sys_platform == "win32"

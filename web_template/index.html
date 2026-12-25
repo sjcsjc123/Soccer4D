@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0c1217">
+  <meta name="description" content="逐帧核对原始画面与单目 3D 场景，浏览球员动作和足球轨迹。">
+  <title>足球场景 3D 重建</title>
+  <link rel="stylesheet" href="style.css?v=issia3">
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">◉</div>
+      <div>
+        <div class="eyebrow">SOCCER 3D RECONSTRUCTION LAB</div>
+        <h1>足球场景 3D 重建<span id="clipTitle"></span></h1>
+      </div>
+    </div>
+    <div class="header-actions">
+      <span class="estimate-pill"><i></i>单目重建 · 帧同步预览</span>
+      <button id="helpButton" class="icon-button" title="查看重建方法" aria-label="查看重建方法">?</button>
+    </div>
+  </header>
+
+  <div class="context-bar">
+    <div>
+      <b id="spanInfo"></b>
+      <span class="divider"></span>
+      <span id="reprojBadge" class="mono"></span>
+    </div>
+    <div>
+      <button id="download" class="text-button">轨迹 JSON ↓</button>
+      <button id="downloadCsv" class="text-button">球轨迹 CSV ↓</button>
+      <button id="downloadTracksCsv" class="text-button">全员 Tracks ↓</button>
+      <button id="downloadCamera" class="text-button">相机参数 ↓</button>
+      <button id="downloadGlb" class="text-button" hidden>3D 模型 GLB ↓</button>
+      <button id="downloadMotion" class="text-button">球员动作 ↓</button>
+    </div>
+  </div>
+
+  <section class="stats" aria-label="片段概览">
+    <div><span>总时长</span><strong id="statDuration">—</strong></div>
+    <div><span>原始 PnL 通过</span><strong id="statCameras">—</strong></div>
+    <div><span id="detCountLabel">球的 2D 检测</span><strong id="statDetections">—</strong></div>
+    <div><span id="statHeightLabel">重建最高球心</span><strong id="statHeight">—</strong></div>
+    <div class="stat-note">
+      <i></i>
+      <p>SMPL-X 球员姿态 · PBR 球衣<br><span id="chunkSummary">单目球场白线精修</span></p>
+    </div>
+  </section>
+
+  <nav class="keyframes" id="keyframes" aria-label="片段与关键事件跳转">
+    <label class="actor-control" id="chunkNav" hidden>跳到片段
+      <select id="chunkSelect" aria-label="跳到片段首帧"></select>
+    </label>
+    <button id="chunkStart" hidden>回到本段首帧</button>
+    <label class="actor-control" id="eventNav" hidden>关键事件
+      <select id="eventSelect" aria-label="跳到事件帧"></select>
+    </label>
+    <span id="eventNote"></span>
+  </nav>
+
+  <section class="motion-panel" aria-label="球员 3D 动作控制">
+    <div class="motion-toolbar">
+      <div class="motion-heading">
+        <b>球员 3D 姿态</b>
+        <span id="motionCount">SMPL-X + 方案二 PBR 已开启</span>
+      </div>
+      <label class="actor-control">跟随主体
+        <select id="actorSelect" aria-label="选择跟随主体">
+          <option value="ball">自动跟球</option>
+        </select>
+      </label>
+      <label class="actor-control">呈现
+        <select id="motionStyle" aria-label="球员呈现样式">
+          <option value="pbr" selected>PBR 高清球衣 3D (方案二)</option>
+          <option id="optUvTex" value="uvtex" hidden>实景 360° 真人形象 (UV)</option>
+          <option value="skeleton">3D 关节骨架</option>
+        </select>
+      </label>
+      <label class="motion-switch" title="打开显示 3D 穿衣动作，关闭恢复静态位置标记">
+        <span>3D 动作</span>
+        <input id="enableMotion" type="checkbox" role="switch" aria-label="开启 3D 动作" checked>
+        <b id="motionSwitchState">开</b>
+      </label>
+      <button id="motionCloseup">动作近景 ↗</button>
+    </div>
+    <div class="action-detail">
+      <strong id="actionTitle">正在载入球员 3D 动作</strong>
+      <p id="actionNote"></p>
+    </div>
+  </section>
+
+  <main>
+    <section class="panel video-panel" aria-label="原始画面">
+      <div class="panel-heading">
+        <h2><span>01</span> 原始画面</h2>
+        <div class="checks">
+          <label><input type="checkbox" id="showBall" checked>球检测</label>
+          <label><input type="checkbox" id="showPlayerBoxes">球员框</label>
+          <label><input type="checkbox" id="showSkeleton2d">3D骨架重投影</label>
+          <label><input type="checkbox" id="showPitchLines">球场线投影</label>
+        </div>
+      </div>
+      <div class="image-stage">
+        <canvas id="imageCanvas" aria-label="当前画面、球检测框与多方案重投影"></canvas>
+        <div class="frame-badge"><i></i><span id="frameBadge">—</span></div>
+        <div id="imageWait" class="image-wait">载入原始帧…</div>
+        <div class="image-legend">
+          <span><i class="dot detection"></i><span id="ballLegend">YOLO 球心</span></span>
+          <span><i id="projectionDot" class="dot estimate"></i><span id="projectionLabel">带 Fit-g 双参考</span></span>
+          <span class="noFitgLegend" hidden><i class="dot nofitg"></i>不带 Fit-g</span>
+          <span class="fitgLegend" hidden><i class="dot fitg"></i>Fit-g 物理</span>
+          <span class="gtOnly" hidden><i class="dot gt"></i>ISSIA-3D GT</span>
+        </div>
+      </div>
+      <div class="image-bottom">
+        <div><span class="label" id="confidenceLabel">检测置信度</span><b id="confidence">—</b></div>
+        <div><span class="label">重投影残差</span><b id="reprojection">—</b></div>
+        <div class="camera-state"><span class="label">相机来源</span><b id="cameraSource">—</b></div>
+      </div>
+    </section>
+
+    <section class="panel world-panel" aria-label="三维球场空间">
+      <div class="panel-heading">
+        <h2><span>02</span> 球场空间</h2>
+        <label class="motion-switch result-switch" title="打开显示带 Fit-g 双参考 3D 重建，关闭显示原始 YOLO+PnL 直接算解">
+          <span>双参考重建</span>
+          <input id="enableEstimate" type="checkbox" role="switch" aria-label="切换双参考重建与原始算解" checked>
+          <b id="estimateSwitchState">开</b>
+        </label>
+      </div>
+      <div class="result-summary">
+        <b id="resultModeLabel">当前：带 Fit-g 双参考重建</b>
+        <span id="resultMethod"></span>
+      </div>
+      <div class="world-stage">
+        <canvas id="worldCanvas" tabindex="0" aria-label="三维球场视图，拖动旋转、滚轮缩放"></canvas>
+        <canvas id="worldPeekImg" hidden aria-label="同步原始画面对照"></canvas>
+        <canvas id="worldHudCanvas" aria-hidden="true"></canvas>
+        <div class="view-buttons" role="group" aria-label="三维预设视角">
+          <button id="followView" class="active">跟随</button>
+          <button id="origView" title="精确对齐原视频相机视角 (含径向畸变)">原机位</button>
+          <button id="fullView">半场</button>
+          <button id="topView">俯视</button>
+          <button id="sideView">侧视</button>
+          <button id="peekOrigBtn" title="切换半透明原帧叠加，或按住 C 键瞬切原帧">原帧叠加 (C)</button>
+          <button id="resetView" title="重置视角" aria-label="重置视角">↺</button>
+        </div>
+        <div class="world-caption">
+          <span id="worldStatus">—</span>
+          <span id="obsStatusBadge" class="obs-pill" hidden></span>
+          <span>105×68 m · Z 向上 ×1</span>
+        </div>
+        <div class="world-controls">
+          <label><input id="showPlayers" type="checkbox" checked><i class="dot players"></i>球员</label>
+          <label><input id="showRealTurf" type="checkbox" checked>真实草皮</label>
+          <label hidden><input id="showLiveProj" type="checkbox" checked>实时投影</label>
+          <label class="gtOnly" hidden><input id="showGt" type="checkbox" checked><i class="dot gt"></i>ISSIA-3D 真值</label>
+          <label><input id="showPath" type="checkbox" checked>球路</label>
+          <label><input id="showNoFitg" type="checkbox"><i class="dot nofitg"></i>不带 Fit-g</label>
+          <label hidden><input id="showNoFitgEv" type="checkbox"><i class="dot nofitgev"></i>不带+事件</label>
+          <label><input id="showFitg" type="checkbox"><i class="dot fitg"></i>Fit-g 物理</label>
+          <label><input id="showRaw" type="checkbox"><i id="comparisonDot" class="dot raw"></i><span id="comparisonLabel">原始算解</span></label>
+        </div>
+        <div class="world-hint">拖动旋转 · 滚轮缩放 <span id="poseHint">紫线为双参考轨迹</span></div>
+      </div>
+      <div class="coordinates">
+        <div><span>X <small>球场长度</small></span><b id="x">—</b></div>
+        <div><span>Y <small>球场宽度</small></span><b id="y">—</b></div>
+        <div><span>Z <small>球心高度</small></span><b id="z">—</b></div>
+        <button id="copyFrame" class="icon-button" title="复制当前帧 3D 坐标" aria-label="复制当前帧 3D 坐标">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+            <rect x="8" y="8" width="11" height="12" rx="2"/>
+            <path d="M15 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>
+          </svg>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <section class="timeline panel" aria-label="播放控制与高度轨迹图">
+    <div class="transport">
+      <div class="play-buttons">
+        <button id="previous" title="上一帧（←）" aria-label="上一帧">‹</button>
+        <button id="play" class="play-button"><span id="playIcon">▶</span><span id="playText">播放</span></button>
+        <button id="next" title="下一帧（→）" aria-label="下一帧">›</button>
+      </div>
+      <span id="frameCount" class="mono">—</span>
+      <input type="range" id="scrubber" aria-label="逐帧查看" min="0" max="0" step="1" value="0">
+      <label class="frame-input">
+        <span>帧号</span>
+        <input id="frameInput" type="number" min="0" max="0" value="0" aria-label="原始帧号">
+        <button id="goFrame" title="跳转帧号" aria-label="跳转帧号">↵</button>
+      </label>
+      <select id="speed" aria-label="播放速度">
+        <option value="0.25">0.25×</option>
+        <option value="0.5">0.5×</option>
+        <option value="1" selected>1×</option>
+        <option value="2">2×</option>
+      </select>
+    </div>
+    <div class="chart-area">
+      <div class="chart-heading">
+        <div><b>球心高度 Z(t)</b><span>Z / m</span></div>
+        <div>
+          <span class="gtOnly" hidden><i class="dot gt"></i>ISSIA-3D 真值</span>
+          <span><i class="dot estimate"></i>带 Fit-g 双参考</span>
+          <span class="noFitgLegend" hidden><i class="dot nofitg"></i>不带 Fit-g</span>
+          <span class="fitgLegend" hidden><i class="dot fitg"></i>Fit-g 物理</span>
+          <span><i class="dot raw"></i>YOLO height_m</span>
+          <span class="chart-hint">点击曲线跳帧</span>
+        </div>
+      </div>
+      <canvas id="heightChart" aria-label="球心高度轨迹，点击跳转帧"></canvas>
+      <div class="calibration-track" id="calibrationTrack" aria-label="逐帧原始 PnLCalib 标定质量"></div>
+      <div class="chart-footer">
+        <span id="startLabel">—</span>
+        <span>
+          <i class="dot trusted"></i>原始 PnL 通过
+          <i class="dot propagated"></i>失解帧补全
+        </span>
+        <span id="endLabel">—</span>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p id="frameNote">正在载入重建轨迹…</p>
+    <span>← → 单步 · 空格播放 · 按住 C 瞬切原帧</span>
+  </footer>
+
+</div>
+
+<div id="loading" class="loading">
+  <span class="spinner"></span>
+  <h2>载入 3D 场景</h2>
+  <p id="loadingText">正在同步原始帧、球轨迹和 SMPL-X 球员动作…</p>
+</div>
+
+<dialog id="helpDialog">
+  <div class="dialog-head">
+    <h2>单目重建说明</h2>
+    <button id="closeHelp" aria-label="关闭说明">×</button>
+  </div>
+  <div id="methodText"></div>
+  <p>切换片段会暂停并定位到该段的第一帧。播放会沿完整时间轴继续，片段重叠处只播放一次。</p>
+  <p>球心重投影残差表示 3D 估计投回图像后与球检测的像素差。镜头外或误检区间不展示外推球。</p>
+</dialog>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script src="motion-renderer.js?v=issia3"></script>
+<script src="webgl-renderer.js?v=issia3"></script>
+<script src="app.js?v=issia3"></script>
+</body>
+</html>

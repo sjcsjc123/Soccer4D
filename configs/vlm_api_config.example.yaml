@@ -1,0 +1,12 @@
+# Copy to configs/vlm_api_config.yaml. Keep credentials outside the repository.
+default_model: example
+models:
+  example:
+    provider: openai
+    model: gpt-5
+    base_url: "https://api.openai.com/v1"
+    api_key: "${OPENAI_API_KEY}"
+    timeout_s: 120
+  mock:
+    provider: mock
+    model: mock

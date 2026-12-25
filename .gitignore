@@ -1,0 +1,68 @@
+# Python & caches
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+pytest-cache-files-*/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+dist/
+build/
+
+# Secrets & local configs
+.env
+.env.*
+configs/vlm_api_config.yaml
+*.key
+*.pem
+
+# Large model weights, datasets, binaries, outputs & demo media (downloaded via asset packs)
+weights/
+assets/
+/data/
+/soccer_recon/perception/cache/
+/soccer_recon/perception/data_index/
+/release_packages/
+outputs/
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.bin
+*.npz
+*.npy
+*.tar
+*.tar.gz
+*.zip
+*.mp4
+*.mkv
+*.avi
+*.mov
+*.gif
+
+# Legacy / unbundled local directories (safe for local dev)
+soccer_yolo/
+tools/
+third_party/SoccerMaster/
+third_party/ultralytics/
+third_party/PnLCalib/weights/
+third_party/PnLCalib/figures/
+third_party/PnLCalib/examples/
+third_party/PnLCalib/sn_calibration/
+third_party/ball3d/uv.lock
+
+# OS & editor junk
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+
+# Internal benchmark docs & figures (excluded from open-source release)
+docs/EVALUATION_BENCHMARK_*.md
+docs/figures/
+/demo/assets/
+/docs/soccer4d_reviews/
