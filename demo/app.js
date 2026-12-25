@@ -98,7 +98,7 @@ function updateTitle() {
   $('num').textContent = String(index+1).padStart(2,'0');
   $('name').textContent = t(clip().name);
   $('match').textContent = t(index<3 ? '阿根廷 vs 法国|Argentina vs France' : '曼城 vs 那不勒斯|Man City vs Napoli');
-  $('film').textContent = t(nameFor(version.value));
+  $('film').textContent = t(nameFor(version.value))+(sceneFailed?t(' · 录像| · Recording'):'');
   $('leftTag').textContent = t(layout.value==='revision' ? versions.style3_webgl : '转播原片|Broadcast');
   [...$('gallery').children].forEach((card,i) => card.setAttribute('aria-pressed', i===index));
 }
@@ -159,17 +159,43 @@ Object.keys(versions).slice(1).forEach(key=>card('styles',key,key==='style3_webg
   player.scrollIntoView({block:'center'});
 }));
 
+const comparisonOption=layout.querySelector('[value=wipe]');
+const comparisonText=comparisonOption.dataset.t;
+let liveLayout;
 function updateStatus() {
-  $('loading').classList.toggle('busy',!sceneFailed);
-  $('loading').textContent = sceneFailed
-    ? t('3D 载入失败，请检查 WebGL 2 和场景素材。|3D unavailable. Check WebGL 2 and scene assets.')
-    : t('正在载入三维场景…|Loading 3D scene…');
+  const panel=$('loading');
+  panel.classList.toggle('busy',!sceneFailed);
+  $('screens').toggleAttribute('data-recorded',!!sceneFailed);
+  for (const option of layout.options) {
+    if (['duo','three'].includes(option.value)) option.disabled=!!sceneFailed;
+  }
+  comparisonOption.textContent=t(sceneFailed?'原片与录像|Broadcast + recording':comparisonText);
+  if (sceneFailed) {
+    const message={
+      file:'在项目根目录运行 python demo/serve.py --local 启动交互预览。|Run python demo/serve.py --local from the project root for interactive 3D.',
+      webgl:'当前浏览器无法运行 WebGL 2。请使用支持硬件加速的浏览器。|WebGL 2 is unavailable. Try a browser with hardware acceleration.',
+      assets:'三维场景加载失败，请检查演示素材和网络连接。|Could not load the 3D scene. Check the demo assets and connection.'
+    };
+    panel.textContent=t(message[sceneFailed]);
+    if (sceneFailed!=='file') {
+      const retry=document.createElement('button');
+      retry.textContent=t('重试 3D|Retry 3D');
+      retry.onclick=()=>{
+        if (layout.value==='wipe' && !version.value.includes('blender')) layout.value=liveLayout;
+        scenePath=null;
+        applyView();
+      };
+      panel.append(retry);
+    }
+  } else {
+    panel.textContent=t('正在载入三维场景…|Loading 3D scene…');
+  }
   $('error').hidden = !(source.error || (useMovie() && movie.error));
   $('error').textContent = t('视频无法打开。请检查演示素材，并通过 serve.py 访问。|Video unavailable. Check the demo assets and use serve.py.');
 }
 function loadScene() {
   const path=root()+'/'+(version.value==='reviewed'?'reviewed':'web3d');
-  if (path===scenePath && !sceneFailed) return;
+  if (path===scenePath) return;
   // Retain the user's orbit when comparing consecutive solutions of the same shot.
   const pose=scene?.ready ? {...scene.cam, target:[...scene.cam.target]} : null;
   releaseScene();
@@ -180,12 +206,21 @@ function loadScene() {
   updateStatus();
   const canvas=document.createElement('canvas');
   $('viewport').replaceChildren(canvas);
-  function failed() {
-    sceneFailed=true;
+  function failed(error) {
+    if (canvas.parentNode!==$('viewport')) return;
+    scene?.destroy({loseContext:true});
+    scene=null;
+    if (error) console.warn('Soccer4D scene unavailable',path,error);
+    sceneFailed=location.protocol==='file:'?'file':
+      /WebGL|shader|program link/i.test(error?.message)?'webgl':'assets';
+    liveLayout=layout.value;
+    if (!useMovie()) layout.value='wipe';
     $('loading').hidden=false;
-    updateStatus();
-    resumeWhenReady();
+    integrityLabel('off','录像对照 · 未核验三维动画|Recorded comparison · 3D motion not verified');
+    applyView();
   }
+  // Browsers block fetch() of neighboring scene files from a file URL.
+  if (location.protocol==='file:') return queueMicrotask(()=>failed());
   try {
     scene=new SoccerScene3D(canvas,{
       web3dDir:path, ledUrl:'assets/clips/stadium/'+(index<3?'lusail':'ucl')+'_led.png',
@@ -203,7 +238,7 @@ function loadScene() {
     scene.setFrame(currentFrame);
     if (camera.value!=='follow') scene.setViewMode(camera.value);
     if (pose) scene.cam=pose;
-  } catch { failed(); }
+  } catch (error) { queueMicrotask(()=>failed(error)); }
 }
 function releaseScene() {
   scene?.destroy({loseContext:true});
@@ -213,7 +248,7 @@ function releaseScene() {
 camera.onchange=()=>scene?.setViewMode(camera.value);
 $('reset').onclick=()=>{
   camera.value='follow';
-  if (sceneFailed) loadScene();
+  if (sceneFailed) { scenePath=null; applyView(); }
   else scene?.setViewMode('reset');
 };
 
@@ -338,7 +373,7 @@ function updatePlayback(now) {
         syncMovie(true);
       } else syncMovie();
     }
-    if (autoWipe && useMovie() && !movie.paused && !movie.seeking) {
+    if (!sceneFailed && autoWipe && useMovie() && !movie.paused && !movie.seeking) {
       wipeTime=(wipeTime+dt)%4.8;
       setWipe(wipePosition(wipeTime));
     }
@@ -403,8 +438,7 @@ function applyView() {
   version.hidden=revision;
   updateEstimate();
   $('screens').dataset.layout=layout.value;
-  // The right-hand WebGL view is live in every layout. The recorded video
-  // on the left and the mesh both use the same motion revision.
+  // A failed live view switches to a synchronized pair of recordings.
   loadScene();
   scene?.setFrame(currentFrame);
   if (useMovie()) {
