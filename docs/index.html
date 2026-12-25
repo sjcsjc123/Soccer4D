@@ -1,87 +1,277 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="Explore a reconstructed football pass from new viewpoints, frame by frame. Soccer4D recovers 3D ball flight and player motion from a single broadcast.">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Soccer4D: Monocular Match Reconstruction via Specialist Perception and Vision-Language Reasoning</title>
+  <meta name="description" content="Explore five football sequences in synchronized broadcast and interactive 3D views.">
   <link rel="icon" href="replay/mark.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="replay/project.css">
-  <script defer src="replay/flight.js"></script>
-  <script defer src="replay/scene.js"></script>
-  <script defer src="replay/controls.js"></script>
+  <link rel="preload" href="replay/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="replay/gallery.css">
+  <link rel="stylesheet" href="replay/lab.css">
+  <script defer src="replay/scene3d.js"></script>
+  <script defer src="replay/gallery.js"></script>
+  <script defer src="replay/intro.js"></script>
+  <script defer src="replay/lab.js"></script>
+  <script defer src="replay/motion.js"></script>
 </head>
 <body id="top">
-  <header><div class="wrap bar">
-    <a class="brand" href="#top"><img src="replay/mark.svg" alt="" width="34" height="34">Soccer4D</a>
-    <nav aria-label="Project">
-      <a href="#demo" data-zh="交互演示">Demo</a>
-      <a href="#abstract" data-zh="摘要">Abstract</a>
-      <a class="github" href="https://github.com/Duankaiwen/Soccer4D" target="_blank" rel="noopener">GitHub<svg viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
-      <button id="lang" aria-label="切换至中文"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5q-8 9.5 0 19 8-9.5 0-19"/></svg><span>中文</span></button>
-    </nav>
-  </div></header>
-  <main class="wrap">
-    <h1><span>Soccer4D:</span> Monocular Match Reconstruction<br> via Specialist Perception and Vision-Language Reasoning</h1>
-    <section id="demo" aria-label="Interactive 3D replay">
-      <div id="experience">
-        <div class="pitch">
-          <canvas id="field" tabindex="0" aria-label="Reconstructed play. Drag to orbit, scroll to zoom, or use arrow keys to change view."></canvas>
-          <div class="camera" role="group" aria-label="Camera">
-            <button data-view="reverse" aria-pressed="true" data-zh="反向视角">Reverse</button>
-            <button data-view="side" aria-pressed="false" data-zh="侧视">Side</button>
-            <button data-view="top" aria-pressed="false" data-zh="俯视">Overhead</button>
+  <header>
+    <div class="bar wrap">
+      <a class="brand" href="#overview"><img src="replay/mark.svg" alt="" width="34" height="34"><span>Soccer4D</span></a>
+      <nav id="site-nav" data-label="主导航|Main navigation">
+        <a href="#overview" data-t="概览|Overview" aria-current="location">概览</a>
+        <a href="#abilities" data-t="核心能力|Abilities">核心能力</a>
+        <a href="#abstract" data-t="论文摘要|Abstract">摘要</a>
+        <a href="#interactive-examples" data-t="交互演示|Demo">演示</a>
+        <a href="#motion" data-t="动作点云|Motion">动作点云</a>
+        <a href="#trajectory" data-t="球路探索|Trajectory">球路探索</a>
+      </nav>
+      <button id="menu" aria-controls="site-nav" aria-expanded="false" data-label="导航菜单|Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 6h20M2 12h20M2 18h20"/></svg></button>
+      <button id="lang" data-icon="language" data-label="切换至英文|Switch to Chinese"><span data-t="EN|中文">EN</span></button>
+    </div>
+  </header>
+
+  <main>
+    <section id="overview" aria-labelledby="project-title">
+      <div class="wrap hero-content">
+        <div class="intro-copy">
+          <h1 id="project-title">Soccer<span>4D</span></h1>
+          <p class="paper-title">Monocular Match Reconstruction<br> via Specialist Perception and<br> Vision-Language Reasoning</p>
+          <div class="resources">
+            <a href="#interactive-examples" data-icon="demo"><span data-t="交互演示|Explore demo">交互演示</span></a>
+            <a href="https://github.com/Duankaiwen/Soccer4D" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.7 11.7 0 0 0-3.7 22.8c.59.11.8-.25.8-.57v-2.2c-3.25.7-3.94-1.38-3.94-1.38-.53-1.36-1.3-1.72-1.3-1.72-1.06-.73.08-.71.08-.71 1.18.08 1.8 1.21 1.8 1.21 1.04 1.79 2.73 1.27 3.4.97.1-.76.41-1.28.74-1.57-2.6-.3-5.34-1.3-5.34-5.79 0-1.28.46-2.33 1.21-3.15-.12-.29-.52-1.49.12-3.11 0 0 .99-.32 3.22 1.2a11.1 11.1 0 0 1 5.86 0c2.24-1.52 3.22-1.2 3.22-1.2.64 1.62.24 2.82.12 3.11.76.82 1.21 1.87 1.21 3.15 0 4.5-2.74 5.49-5.35 5.78.42.37.8 1.08.8 2.18v3.23c0 .32.21.68.81.57A11.7 11.7 0 0 0 12 .5Z"/></svg>
+              GitHub
+            </a>
           </div>
-          <div class="scene-tools">
-            <button id="trail" aria-pressed="true" data-label="Show motion trails|显示运动残影"><svg viewBox="0 0 24 24"><circle cx="16" cy="12" r="5.8"/><path d="M11 6a6.4 6.4 0 0 0 0 12M6 6a6.5 6.5 0 0 0 0 12"/></svg></button>
-            <button id="reset" data-label="Reset view|重置视角"><svg viewBox="0 0 24 24"><path d="M3.5 10a8.5 8.5 0 1 1 1.4 7M3.5 4.5V10H9"/></svg></button>
-            <button id="fullscreen" data-label="Full screen|全屏"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></svg></button>
+        </div>
+        <figure id="sequence" aria-labelledby="sequence-caption">
+          <video id="teaser" autoplay muted loop playsinline preload="auto" poster="replay/cloud/poster.png?v=masked1"
+                 src="replay/cloud/sequence.mp4?v=masked1" data-label="从转播画面飞入三维球场，环绕观看中场凌空对传|A flight through the broadcast frames and a 3D orbit around the midfield volley"></video>
+          <div class="film-meta">
+            <span class="readout"><i aria-hidden="true"></i><span id="shot-frame"></span>
+              <span class="height"><span data-t="球高|Ball height"></span> <span id="shot-height"></span></span>
+            </span>
           </div>
-          <div class="scene-note"><svg viewBox="0 0 24 24"><path d="M12 2v20M2 12h20M9 5l3-3 3 3m-6 14 3 3 3-3M5 9l-3 3 3 3m14-6 3 3-3 3"/></svg><span data-zh="拖动旋转 · 滚轮缩放">Drag to orbit · Scroll to zoom</span></div>
-          <span class="hud" id="frame-hud"></span>
+          <figcaption id="sequence-caption">
+            <div class="chapters" role="group" data-label="切换动画镜头|Animation chapters">
+              <button type="button" data-start="0"><small>01</small><span data-t="转播序列|Frames"></span></button>
+              <button type="button" data-start="4.72"><small>02</small><span data-t="点云重建|Point cloud"></span></button>
+              <button type="button" data-start="8.12"><small>03</small><span data-t="凌空触球|Volley"></span></button>
+              <button type="button" data-start="12.40"><small>04</small><span data-t="全景回溯|Rewind"></span></button>
+            </div>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+    <section id="abilities" class="night" aria-labelledby="abilities-title">
+      <div class="wrap">
+        <div class="lab-title">
+          <h2 id="abilities-title" data-t="核心能力|Abilities">核心能力</h2>
+          <p data-t="点击任一短片，放大观看。|Select a film for a closer look."></p>
+        </div>
+        <div class="reels">
+          <button class="reel" type="button" aria-haspopup="dialog" data-film="pose">
+            <span class="reel-art">
+              <video muted loop playsinline preload="none" poster="replay/lab/pose.jpg" data-src="replay/lab/pose.mp4" aria-hidden="true"></video>
+              <span class="enlarge" data-icon="full"></span>
+            </span>
+            <strong><span data-t="球员姿态|Player motion"></span></strong>
+            <span class="reel-desc" data-t="从身体表面切到网格，观察凌空抽射前后的手脚轨迹。|Watch the mesh emerge and trace the hands and feet through a volley."></span>
+          </button>
+          <button class="reel" type="button" aria-haspopup="dialog" data-film="flight">
+            <span class="reel-art">
+              <video muted loop playsinline preload="none" poster="replay/lab/flight.jpg" data-src="replay/lab/flight.mp4" aria-hidden="true"></video>
+              <span class="enlarge" data-icon="full"></span>
+            </span>
+            <strong><span data-t="三维球路|Ball flight"></span></strong>
+            <span class="reel-desc" data-t="跟着一记长传升空，俯瞰足球在草地上的投影。|Follow a long pass in the air and its projection on the pitch."></span>
+          </button>
+          <button class="reel" type="button" aria-haspopup="dialog" data-film="orbit">
+            <span class="reel-art">
+              <video muted loop playsinline preload="none" poster="replay/lab/orbit.jpg" data-src="replay/lab/orbit.mp4" aria-hidden="true"></video>
+              <span class="enlarge" data-icon="full"></span>
+            </span>
+            <strong><span data-t="自由视角|Free viewpoint"></span></strong>
+            <span class="reel-desc" data-t="从高空切入禁区，绕到门将身后回看扑救。|Fly into the penalty area and orbit behind the keeper for the save."></span>
+          </button>
+        </div>
+      </div>
+    </section>
+    <dialog id="cinema" aria-labelledby="cinema-title" class="night">
+      <div class="cinema-head">
+        <strong id="cinema-title"></strong>
+        <button data-label="关闭|Close" id="cinema-close" autofocus><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+      </div>
+      <video id="feature" playsinline autoplay muted loop></video>
+      <div class="cinema-controls">
+        <button data-label="上一段|Previous film" id="reel-prev" data-icon="back"></button>
+        <span id="reel-count"></span>
+        <button data-label="下一段|Next film" id="reel-next" data-icon="next"></button>
+        <a id="reel-demo" href="#interactive-examples"><span data-t="在演示中查看|Open in demo"></span> ↗</a>
+      </div>
+    </dialog>
+    <section class="abstract" id="abstract" aria-labelledby="abstract-title">
+      <div class="wrap">
+        <h2 id="abstract-title" data-t="论文摘要|Abstract">论文摘要</h2>
+        <p data-t="我们提出 Soccer4D，一个利用单机位转播画面重建足球比赛四维场景的系统。它能还原一次攻防中足球的三维轨迹，以及每名球员的位置和身体姿态。即使重建结果与转播画面高度吻合，换个视角看，仍可能暴露出明显的深度和姿态误差。远处球员在画面中只占很少的像素，难以判断身体朝向和四肢动作。球高估计中很小的误差，也可能让重建轨迹在球场上偏移数米。|We present Soccer4D, a system for 4D reconstruction of soccer matches from a single broadcast view. It recovers the ball&#x27;s 3D trajectory and each player&#x27;s position and body pose throughout a play. A reconstruction that closely matches the broadcast can reveal large errors in depth and pose from another angle. Distant players occupy few pixels, making their orientation and limb movements difficult to estimate. Even a small error in ball height can shift the reconstructed trajectory by several meters on the pitch."></p>
+        <p data-t="我们利用球场标线标定相机。感知模块跟踪球员和足球，估计三维人体姿态并预测球高。对于球在空中飞行和地面滚动的阶段，我们将物理模型拟合到球的二维轨迹上，得到每个阶段的局部三维轨迹估计。视觉语言模型（VLM）通过识别球员触球和足球落地反弹的时刻，划分出这些被动运动区间。|We calibrate the camera using pitch markings. Our perception module tracks players and the ball, estimates 3D body poses, and predicts ball height. We also fit physical models to the ball&#x27;s 2D track during free flight and rolling. Each fit provides a local estimate of the ball&#x27;s 3D trajectory. A vision-language model (VLM) identifies these intervals of passive motion by detecting when a player touches the ball or the ball bounces."></p>
+        <p data-t="随后，视觉语言模型结合对比赛的理解，评估视觉观测和物理轨迹估计的可靠性，推断球员与球之间的交互。这些判断指导系统在统一的球场坐标系中重建球的三维轨迹和每名球员的位置与姿态。最后，模型将重建场景的渲染画面与原始转播逐一比对，根据发现的差异联合优化球路与球员姿态，支持从新视角同步回放。|The VLM then integrates the visual observations and physics-based trajectory estimates with its understanding of the play to assess their reliability and infer interactions between players and the ball. These judgments guide the reconstruction of the ball&#x27;s 3D trajectory and each player&#x27;s position and pose in a common coordinate system on the pitch. Finally, the VLM compares renderings of the reconstructed play with the original broadcast. The discrepancies it identifies guide joint refinement of the ball trajectory and player poses for synchronized replay from new viewpoints."></p>
+      </div>
+    </section>
+
+    <section id="interactive-examples" class="wrap" aria-labelledby="demo-title">
+      <div class="section-intro">
+        <h2 id="demo-title" data-t="交互演示|Interactive Examples">交互演示</h2>
+        <p data-t="从单机位转播重建球员动作和足球轨迹，换个角度回看同一瞬间。|Explore player motion and ball flight reconstructed from a single broadcast."></p>
+      </div>
+      <div class="player" id="player" tabindex="0">
+        <div class="player-head">
+          <div class="current" aria-live="polite"><span id="num"></span><strong id="name"></strong><span id="match"></span></div>
+          <div class="tools">
+            <select id="layout" data-label="比较方式|Comparison mode">
+              <option value="wipe" data-t="原片 ↔ 渲染|Broadcast ↔ Render"></option>
+              <option value="duo" data-t="原片与 3D|Broadcast + 3D"></option>
+              <option value="three" data-t="仅看 3D|3D only"></option>
+            </select>
+          </div>
+        </div>
+        <div id="screens" data-layout="wipe">
+          <div class="screen" id="comparison">
+            <div id="broadcast">
+              <video id="source" playsinline muted></video>
+              <span class="tag" id="leftTag"></span>
+            </div>
+            <div id="render">
+              <video id="movie" playsinline muted></video>
+              <span class="tag" id="film"></span>
+            </div>
+            <div id="divider">
+              <input id="wipe" type="range" min="0" max="100" value="50" step="0.1" data-label="拖动分界线对比画面|Drag to compare video layers">
+              <i data-icon="split" aria-hidden="true"></i>
+              <button id="auto" aria-pressed="true"><span></span></button>
+            </div>
+            <div id="error" role="alert" hidden></div>
+          </div>
+          <div class="screen" id="viewer">
+            <div id="viewport"></div>
+            <div class="camera">
+              <select id="camera" data-label="三维机位|3D camera">
+                <option value="follow" data-t="3D 跟球|3D follow"></option>
+                <option value="close" data-t="3D 跟球近景|3D close-up"></option>
+                <option value="orig" data-t="3D 原机位|3D broadcast"></option>
+                <option value="top" data-t="3D 俯视|3D overhead"></option>
+                <option value="orbit" data-t="3D 自由视角|3D free view"></option>
+              </select>
+              <button id="reset" data-icon="reset" data-label="重置视角|Reset camera"></button>
+            </div>
+            <span class="hint" data-t="拖动旋转 · 滚轮缩放 · 右键平移|Drag to orbit · Scroll to zoom · Right-drag to pan"></span>
+            <div id="loading" role="status"></div>
+          </div>
+          <span id="estimate" hidden></span>
         </div>
         <div class="transport">
-          <button id="play" data-label="Play|播放"><svg viewBox="0 0 24 24"><path id="play-icon" d="M7 4 20 12 7 20Z"/></svg></button>
-          <button id="prev" data-label="Previous frame|上一帧"><svg viewBox="0 0 24 24"><path d="M5 5v14m14-14L9 12l10 7Z"/></svg></button>
-          <button id="next" data-label="Next frame|下一帧"><svg viewBox="0 0 24 24"><path d="M19 5v14M5 5l10 7-10 7Z"/></svg></button>
-          <output id="time" for="seek"></output>
-          <input id="seek" type="range" min="0" max="42" step="1" value="34" aria-label="Playback frame">
-          <select id="speed" aria-label="Playback speed">
-            <option value="0.125">⅛×</option><option selected value="0.25">¼×</option><option value="0.5">½×</option><option value="1">1×</option>
+          <button id="play"></button>
+          <button id="prev" data-icon="back" data-label="上一帧|Previous frame"></button>
+          <button id="next" data-icon="next" data-label="下一帧|Next frame"></button>
+          <output id="time"></output>
+          <input type="range" id="seek" min="0" value="0" data-label="播放进度（帧）|Playback frame">
+          <output id="counter"></output>
+          <button id="moment" data-icon="moment" data-label="暂停在关键帧|Pause at key moment"></button>
+          <select id="rate" data-label="播放速度|Playback speed">
+            <option value="0.25" selected>0.25×</option><option value="0.5">0.5×</option><option value="1">1×</option><option value="1.5">1.5×</option><option value="2">2×</option>
           </select>
-          <button id="loop" aria-pressed="true" data-label="Loop|循环播放"><svg viewBox="0 0 24 24"><path d="M3 12V9a3 3 0 0 1 3-3h14m-3-3 3 3-3 3m4 3v3a3 3 0 0 1-3 3H4m3-3-3 3 3 3"/></svg></button>
+          <button id="full" data-icon="full" data-label="全屏|Full screen"></button>
         </div>
       </div>
-      <aside>
-        <div class="overline"><i></i><span data-zh="图 1 · 交互回放">Fig. 1 · Interactive replay</span></div>
-        <h2 data-zh="一次凌空回传">A midfield volley</h2>
-        <p class="meta" data-zh="三维重建示意　/　50 帧每秒　/　0.84 秒">Reconstructed motion　/　50 fps　/　0.84 s</p>
-        <div id="events" role="group" aria-label="Key moments">
-          <button data-frame="0"><span class="number">062</span><span><b data-zh="右脚出球">Release</b><small data-zh="蓝衣球员右脚垫传。">The player in blue passes with his right foot.</small></span></button>
-          <button data-frame="34" aria-pressed="true"><span class="number">096</span><span><b data-zh="没有触球">No touch</b><small data-zh="球从红衣球员身前飞过。">The ball flies past the player in red.</small></span></button>
-          <button data-frame="42"><span class="number">104</span><span><b data-zh="左脚凌空回传">Volley</b><small data-zh="红衣球员左脚将球踢回。">A left-footed volley returns the ball.</small></span></button>
-        </div>
-        <div class="plot">
-          <div><strong data-zh="球心高度">Ball height</strong><output id="height"></output></div>
-          <svg id="chart" aria-label="Reconstructed ball height in metres" viewBox="0 0 304 94" preserveAspectRatio="none">
-            <defs><linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#0ca58c" stop-opacity=".24"/><stop offset="1" stop-color="#0ca58c" stop-opacity=".02"/></linearGradient></defs>
-            <path class="rules" d="M25 9H295M25 41H295M25 73H295"/>
-            <g><text x="4" y="13">2</text><text x="4" y="45">1</text><text x="4" y="77">0</text><text x="25" y="91">062</text><text x="160" y="91" text-anchor="middle">083</text><text x="295" y="91" text-anchor="end">104</text></g>
-            <path id="area" fill="url(#shade)"/><path id="curve"/><path id="guide"/><circle id="dot" r="4.7"/>
-          </svg>
-        </div>
-      </aside>
+      <div class="gallery" id="gallery" role="group" data-label="选择比赛片段|Choose a sequence"></div>
+      <div class="review-status"><span id="clip-info"></span><span id="caveat"></span><span id="checksum" role="status"></span></div>
     </section>
-    <noscript>Enable JavaScript for the interactive replay.</noscript>
-    <section id="abstract">
-      <h2 data-zh="摘要">Abstract</h2>
-      <div>
-        <p data-zh="我们提出 Soccer4D，一个利用单机位转播画面重建足球比赛四维场景的系统。它能还原一次攻防中足球的三维轨迹，以及每名球员的位置和身体姿态。即使重建结果与转播画面高度吻合，换个视角看，仍可能暴露出明显的深度和姿态误差。远处球员在画面中只占很少的像素，难以判断身体朝向和四肢动作。球高估计中很小的误差，也可能让重建轨迹在球场上偏移数米。">We present Soccer4D, a system for 4D reconstruction of soccer matches from a single broadcast view. It recovers the ball's 3D trajectory and each player's position and body pose throughout a play. A reconstruction that closely matches the broadcast can reveal large errors in depth and pose from another angle. Distant players occupy few pixels, making their orientation and limb movements difficult to estimate. Even a small error in ball height can shift the reconstructed trajectory by several meters on the pitch.</p>
-        <p data-zh="我们利用球场标线标定相机。感知模块跟踪球员和足球，估计三维人体姿态并预测球高。对于球在空中飞行和地面滚动的阶段，我们将物理模型拟合到球的二维轨迹上，得到每个阶段的局部三维轨迹估计。视觉语言模型（VLM）通过识别球员触球和足球落地反弹的时刻，划分出这些被动运动区间。">We calibrate the camera using pitch markings. Our perception module tracks players and the ball, estimates 3D body poses, and predicts ball height. We also fit physical models to the ball's 2D track during free flight and rolling. Each fit provides a local estimate of the ball's 3D trajectory. A vision-language model (VLM) identifies these intervals of passive motion by detecting when a player touches the ball or the ball bounces.</p>
-        <p data-zh="随后，视觉语言模型结合对比赛的理解，评估视觉观测和物理轨迹估计的可靠性，推断球员与球之间的交互。这些判断指导系统在统一的球场坐标系中重建球的三维轨迹和每名球员的位置与姿态。最后，模型将重建场景的渲染画面与原始转播逐一比对，根据发现的差异联合优化球路与球员姿态，支持从新视角同步回放。">The VLM then integrates the visual observations and physics-based trajectory estimates with its understanding of the play to assess their reliability and infer interactions between players and the ball. These judgments guide the reconstruction of the ball's 3D trajectory and each player's position and pose in a common coordinate system on the pitch. Finally, the VLM compares renderings of the reconstructed play with the original broadcast. The discrepancies it identifies guide joint refinement of the ball trajectory and player poses for synchronized replay from new viewpoints.</p>
+
+    <section id="motion" aria-labelledby="motion-title">
+      <div class="wrap">
+        <div class="lab-title">
+          <h2 id="motion-title" data-t="动作点云|Motion in 3D">动作点云</h2>
+          <div class="motion-picks" role="group" data-label="选择动作|Choose a motion">
+            <button type="button" data-motion="02" aria-pressed="true" data-t="凌空抽射|Volley"></button>
+            <button type="button" data-motion="03" aria-pressed="false" data-t="门将扑救|Save"></button>
+          </div>
+        </div>
+        <div class="motion-view">
+          <canvas id="particles" tabindex="0" data-label="三维动作点云，拖动或使用方向键旋转|Drag or use arrow keys to rotate the 3D motion"></canvas>
+          <canvas id="rig-lines" aria-hidden="true"></canvas>
+          <div class="cloud-tools">
+            <span class="cloud-scale">
+              <span id="colour-title" data-t="相对身体中心的速度|Speed relative to body"></span>
+              <i></i><small><span>0</span><span id="upper-limit">5+ m/s</span></small>
+            </span>
+            <div class="cloud-toggle" role="group" data-label="点云着色|Color points by">
+              <button type="button" data-paint="speed" aria-pressed="true" data-t="速度|Speed"></button>
+              <button type="button" data-paint="height" aria-pressed="false" data-t="高度|Height"></button>
+            </div>
+          </div>
+          <div class="cloud-actions">
+            <span data-t="拖动旋转|Drag to orbit"></span>
+            <button id="rig-toggle" aria-pressed="true" data-t="关节与网格|Joints &amp; mesh"></button>
+            <button id="mc-reset" data-icon="reset" data-label="重置视角|Reset view"></button>
+          </div>
+          <span id="mc-error" hidden data-t="动作数据载入失败，请刷新重试。|Could not load motion data. Refresh to retry."></span>
+        </div>
+        <p class="motion-caption" data-t="亮点标出关节。切换速度和高度，观察触球时手脚的运动。|Bright markers locate the joints. Switch between speed and height to follow the hands and feet through contact."></p>
       </div>
     </section>
+    <div id="lab" class="night">
+      <section id="trajectory" class="wrap" aria-labelledby="flight-title">
+        <div class="lab-title">
+          <h2 id="flight-title" data-t="球路探索|Trajectory explorer">球路探索</h2>
+          <select class="lab-select" id="field-select" data-label="选择片段|Select sequence"></select>
+        </div>
+        <video id="field-feed" hidden muted loop playsinline preload="none"></video>
+        <div id="timeline">
+          <canvas id="connections" aria-hidden="true"></canvas>
+          <div id="sample-strip" role="group" data-label="点击缩略图跳到对应帧|Jump to a sampled frame"></div>
+        </div>
+        <p id="lab-error" role="status" hidden data-t="无法加载该片段，请切换片段重试。|Could not load this sequence. Try another clip."></p>
+        <div class="lab-deck">
+          <div class="spatial">
+            <canvas id="map" width="1200" height="750" tabindex="0" data-label="重建球场，拖动或按方向键旋转|Reconstructed pitch. Drag or use arrow keys to orbit"></canvas>
+            <button class="map-tip" id="orbit-auto" aria-pressed="true" data-label="开关自动旋转，亦可拖动球场|Toggle auto-rotation or drag the pitch">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" aria-hidden="true"><path d="M8 17c-4-.8-6-2.6-6-5 0-3.1 4.5-5.5 10-5.5S22 9 22 12c0 2.7-3.5 5-8.4 5.5M16 14.5l-3.5 3 3.5 2.8"/><circle cx="12" cy="12" r="1.5"/></svg>
+              <span data-t="自动旋转|Auto orbit"></span>
+            </button>
+            <button id="map-reset" data-icon="reset" data-label="恢复视角|Reset view"></button>
+          </div>
+          <div class="telemetry">
+            <div class="monitor">
+              <canvas id="thumb-live" width="960" height="540" data-label="同步转播和球路|Broadcast with synchronized ball trajectory"></canvas>
+              <div class="readings">
+                <span data-t="重建球高|Ball height"></span>
+                <strong><output id="altitude"></output> <small>m</small></strong>
+                <span id="lab-note" data-t="重建估计值|Reconstruction estimate"></span>
+              </div>
+            </div>
+            <div class="plot">
+              <canvas id="alt-plot" width="800" height="300" aria-hidden="true"></canvas>
+              <input type="range" class="sync-time" min="0" max="273" value="0" step="1" data-label="在球高曲线上选择时刻|Scrub the height curve">
+            </div>
+            <div class="lab-bar" id="field-bar">
+            <button type="button" class="sync-play" data-label="暂停|Pause" data-icon="pause"></button>
+            <input class="sync-time" type="range" min="0" step="1" max="273" value="0" data-label="逐帧查看|Inspect frame">
+            <output class="sync-frame"></output>
+          </div>
+          </div>
+        </div>
+        <div class="lab-foot">
+          <div class="legend"><span id="team-a"></span><span id="team-b"></span><span data-t="球路|Ball path"></span><span class="gk" data-t="门将|Goalkeeper"></span></div>
+          <p data-t="点选上方画面或拖动球高曲线，同步查看球路与球员位置。|Choose a frame above or scrub the height curve to follow the play."></p>
+        </div>
+      </section>
+    </div>
   </main>
-  <footer class="wrap"><strong>Soccer4D</strong><a href="#top" data-zh="回到顶部 ↑">Back to top ↑</a></footer>
+  <footer class="wrap">
+    <a class="brand" href="#overview"><span>Soccer4D</span></a>
+    <a href="#overview" class="back" data-icon="up"><span data-t="回到顶部|Back to top"></span></a>
+  </footer>
 </body>
 </html>
