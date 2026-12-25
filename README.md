@@ -46,7 +46,7 @@ python scripts/setup_assets.py --packages-dir /path/to/release_packages --only 0
 python demo/serve.py 8765 --local
 ```
 
-Open [Soccer4D on localhost](http://127.0.0.1:8765/). The bilingual gallery takes inspiration from [Depth Anything 3](https://depth-anything-3.github.io/). Selecting a thumbnail changes the current scene in place. The browser loads one match at a time.
+Open [Soccer4D on localhost](http://127.0.0.1:8765/). Selecting a thumbnail changes the current scene in place. The browser loads one match at a time.
 
 - Drag the 3D scene to orbit, scroll to zoom and right-drag to pan. Select the broadcast camera for alignment or the overhead view for positioning.
 - The left panel wipes between the broadcast and the same-camera render every 4.8 seconds. Drag the divider to inspect a particular region or switch auto wipe back on to resume. The right-hand 3D scene stays interactive on the same timeline. Narrow screens stack the two panels.
@@ -82,7 +82,7 @@ Open [Soccer4D on localhost](http://127.0.0.1:8765/). The bilingual gallery take
 │   ├── detector/                # YOLO11x P2/P3 detector architecture configs
 │   └── vlm_api_config.example.yaml
 ├── web_template/                # Standalone per-clip WebGL2 3D viewer template
-├── demo/                        # Depth-Anything-3-style interactive showcase portal + Range HTTP server
+├── demo/                        # Interactive replay gallery and HTTP server with range support
 ├── .agents/skills/              # Workspace Skill and visual review instructions
 ├── docs/                        # Pipeline guide, visual review docs, assets & Blender guides
 ├── tests/                       # Pytest regression tests

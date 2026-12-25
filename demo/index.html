@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Soccer4D: Monocular 4D Match Reconstruction via VLM-Guided Physics</title>
+  <title>Soccer4D: Monocular Match Reconstruction via Specialist Perception and Vision-Language Reasoning</title>
   <meta name="description" content="Explore six football sequences in synchronized broadcast and interactive 3D views.">
   <link rel="icon" href="mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
@@ -16,6 +16,7 @@
     <a class="brand" href="#top"><img src="mark.svg" alt="" width="34" height="34">Soccer4D</a>
     <nav>
       <a href="#interactive-examples" data-t="演示|Demo"></a>
+      <a href="#abstract" data-t="摘要|Abstract"></a>
       <a href="#principles" data-t="方法|Method"></a>
       <a href="#render-styles" data-t="渲染|Rendering"></a>
       <a href="#quickstart" data-t="快速上手|Quick start"></a>
@@ -25,7 +26,7 @@
 
   <main>
     <section class="wrap" id="overview">
-      <h1><span>Soccer4D:</span> Monocular 4D Match Reconstruction <br>via VLM-Guided Physics</h1>
+      <h1><span>Soccer4D:</span> Monocular Match Reconstruction<br> via Specialist Perception and Vision-Language Reasoning</h1>
       <p class="subtitle" data-t="从单机位转播重建球员动作和足球轨迹，换个角度回看比赛。|Revisit a play from any angle, with player motion and ball flight reconstructed from a single broadcast."></p>
     </section>
     <section id="interactive-examples" class="wrap" aria-label="Soccer4D">
@@ -91,6 +92,15 @@
       </div>
       <div class="gallery" id="gallery" role="group" data-label="选择比赛片段|Choose a sequence"></div>
       <div class="review-status"><span id="checksum" role="status"></span><a href="acceptance.html" data-t="查看六段验收表 ↗|Review all six scenes ↗"></a></div>
+    </section>
+
+    <section class="wrap abstract" id="abstract" aria-labelledby="abstract-title">
+      <h2 id="abstract-title" data-t="摘要|Abstract"></h2>
+      <div>
+        <p data-t="我们提出 Soccer4D，一个利用单机位转播画面重建足球比赛四维场景的系统。它能还原一次攻防中足球的三维轨迹，以及每名球员的位置和身体姿态。即使重建结果与转播画面高度吻合，换个视角看，仍可能暴露出明显的深度和姿态误差。远处球员在画面中只占很少的像素，难以判断身体朝向和四肢动作。球高估计中很小的误差，也可能让重建轨迹在球场上偏移数米。|We present Soccer4D, a system for 4D reconstruction of soccer matches from a single broadcast view. It recovers the ball&#x27;s 3D trajectory and each player&#x27;s position and body pose throughout a play. A reconstruction that closely matches the broadcast can reveal large errors in depth and pose from another angle. Distant players occupy few pixels, making their orientation and limb movements difficult to estimate. Even a small error in ball height can shift the reconstructed trajectory by several meters on the pitch."></p>
+        <p data-t="我们利用球场标线标定相机。感知模块跟踪球员和足球，估计三维人体姿态并预测球高。对于球在空中飞行和地面滚动的阶段，我们将物理模型拟合到球的二维轨迹上，得到每个阶段的局部三维轨迹估计。视觉语言模型（VLM）通过识别球员触球和足球落地反弹的时刻，划分出这些被动运动区间。|We calibrate the camera using pitch markings. Our perception module tracks players and the ball, estimates 3D body poses, and predicts ball height. We also fit physical models to the ball&#x27;s 2D track during free flight and rolling. Each fit provides a local estimate of the ball&#x27;s 3D trajectory. A vision-language model (VLM) identifies these intervals of passive motion by detecting when a player touches the ball or the ball bounces."></p>
+        <p data-t="随后，视觉语言模型结合对比赛的理解，评估视觉观测和物理轨迹估计的可靠性，推断球员与球之间的交互。这些判断指导系统在统一的球场坐标系中重建球的三维轨迹和每名球员的位置与姿态。最后，模型将重建场景的渲染画面与原始转播逐一比对，根据发现的差异联合优化球路与球员姿态，支持从新视角同步回放。|The VLM then integrates the visual observations and physics-based trajectory estimates with its understanding of the play to assess their reliability and infer interactions between players and the ball. These judgments guide the reconstruction of the ball&#x27;s 3D trajectory and each player&#x27;s position and pose in a common coordinate system on the pitch. Finally, the VLM compares renderings of the reconstructed play with the original broadcast. The discrepancies it identifies guide joint refinement of the ball trajectory and player poses for synchronized replay from new viewpoints."></p>
+      </div>
     </section>
 
     <section id="principles" class="section wrap">
