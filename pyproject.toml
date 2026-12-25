@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "soccer-3d-reconstruction"
+version = "1.0.0"
+description = "Monocular Broadcast Soccer 3D Scene Reconstruction with Photorealistic Player Appearance and Multi-Style Rendering"
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+dynamic = ["dependencies"]
+
+[project.optional-dependencies]
+review = ["playwright>=1.40"]
+dev = ["pytest>=8.0", "playwright>=1.40"]
+
+[tool.setuptools.dynamic]
+dependencies = {file = ["requirements.txt"]}
+
+[tool.setuptools.packages.find]
+include = ["soccer_recon*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-p no:cacheprovider"

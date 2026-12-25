@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Soccer4D: Monocular 4D Match Reconstruction via VLM-Guided Physics</title>
+  <meta name="description" content="Explore six football sequences in synchronized broadcast and interactive 3D views.">
+  <link rel="icon" href="mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="scene3d.js"></script>
+  <script defer src="revisions.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body id="top">
+  <header><div class="bar wrap">
+    <a class="brand" href="#top"><img src="mark.svg" alt="" width="34" height="34">Soccer4D</a>
+    <nav>
+      <a href="#interactive-examples" data-t="演示|Demo"></a>
+      <a href="#principles" data-t="方法|Method"></a>
+      <a href="#render-styles" data-t="渲染|Rendering"></a>
+      <a href="#quickstart" data-t="快速上手|Quick start"></a>
+    </nav>
+    <button id="lang" data-icon="language" data-label="切换至英文|Switch to Chinese"><span data-t="EN|中文"></span></button>
+  </div></header>
+
+  <main>
+    <section class="wrap" id="overview">
+      <h1><span>Soccer4D:</span> Monocular 4D Match Reconstruction <br>via VLM-Guided Physics</h1>
+      <p class="subtitle" data-t="从单机位转播重建球员动作和足球轨迹，换个角度回看比赛。|Revisit a play from any angle, with player motion and ball flight reconstructed from a single broadcast."></p>
+    </section>
+    <section id="interactive-examples" class="wrap" aria-label="Soccer4D">
+      <div class="player" id="player" tabindex="0">
+        <div class="player-head">
+          <div class="current" aria-live="polite"><span id="num"></span><strong id="name"></strong><span id="match"></span></div>
+          <div class="tools">
+            <select id="version" data-label="重建与渲染版本|Reconstruction and rendering"></select>
+            <select id="layout" data-label="比较方式|Comparison mode">
+              <option value="wipe" data-t="原片 ↔ 渲染|Broadcast ↔ Render"></option>
+              <option value="revision" id="revision" data-t="初版 ↔ 复核版|Original ↔ Revised"></option>
+              <option value="duo" data-t="原片与 3D|Broadcast + 3D"></option>
+              <option value="three" data-t="仅看 3D|3D only"></option>
+            </select>
+          </div>
+        </div>
+        <div id="screens" data-layout="wipe">
+          <div class="screen" id="comparison">
+            <div id="broadcast">
+              <video id="source" playsinline muted loop></video>
+              <span class="tag" id="leftTag"></span>
+            </div>
+            <div id="render">
+              <video id="movie" playsinline muted loop></video>
+              <span class="tag" id="film"></span>
+            </div>
+            <div id="divider">
+              <input id="wipe" type="range" min="0" max="100" value="50" step="0.1" data-label="拖动分界线对比画面|Drag to compare video layers">
+              <i data-icon="split" aria-hidden="true"></i>
+              <button id="auto" aria-pressed="true"><span></span></button>
+            </div>
+            <div id="error" role="alert" hidden></div>
+          </div>
+          <div class="screen" id="viewer">
+            <div id="viewport"></div>
+            <div class="camera">
+              <select id="camera" data-label="三维机位|3D camera">
+                <option value="follow" data-t="3D 跟球|3D follow"></option>
+                <option value="orig" data-t="3D 原机位|3D broadcast"></option>
+                <option value="top" data-t="3D 俯视|3D overhead"></option>
+                <option value="orbit" data-t="3D 自由视角|3D free view"></option>
+              </select>
+              <button id="reset" data-icon="reset" data-label="重置视角|Reset camera"></button>
+            </div>
+            <span class="hint" data-t="WebGL · 拖动旋转 · 滚轮缩放 · 右键平移|WebGL · Drag to orbit · Scroll to zoom · Right-drag to pan"></span>
+            <div id="loading" role="status"></div>
+          </div>
+          <span id="estimate" hidden></span>
+        </div>
+        <div class="transport">
+          <button id="play"></button>
+          <button id="prev" data-icon="back" data-label="上一帧|Previous frame"></button>
+          <button id="next" data-icon="next" data-label="下一帧|Next frame"></button>
+          <output id="time"></output>
+          <input type="range" id="seek" min="0" value="0" data-label="播放进度（帧）|Playback frame">
+          <output id="counter"></output>
+          <button id="moment" data-icon="moment" data-label="暂停在关键帧|Pause at key moment"></button>
+          <select id="rate" data-label="播放速度|Playback speed">
+            <option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option>
+          </select>
+          <button id="full" data-icon="full" data-label="全屏|Full screen"></button>
+        </div>
+      </div>
+      <div class="gallery" id="gallery" role="group" data-label="选择比赛片段|Choose a sequence"></div>
+      <div class="review-status"><span id="checksum" role="status"></span><a href="acceptance.html" data-t="查看六段验收表 ↗|Review all six scenes ↗"></a></div>
+    </section>
+
+    <section id="principles" class="section wrap">
+      <h2 data-t="重建方法|Method"></h2>
+      <p class="intro" data-t="利用场地标线估计相机位置，再结合逐帧观察和物理约束，恢复球员动作与球的飞行轨迹。|Pitch markings locate the camera. Frame-by-frame observations and physical constraints then guide player motion and ball flight."></p>
+      <div class="method">
+        <div id="steps"></div>
+        <figure><img loading="lazy" id="diagram" alt=""></figure>
+      </div>
+    </section>
+
+    <section id="render-styles" class="section wrap">
+      <h2 data-t="同一帧，三种渲染|One frame, three renderers"></h2>
+      <p class="intro" data-t="下图取自迪马利亚破门的同一时刻。选择一种渲染方式，在播放器里对照原片。|Three views of the same moment in Di María’s finish. Select a renderer to compare it with the broadcast."></p>
+      <div id="styles"></div>
+      <p class="note" data-t="全部六个片段均可选「初版 ↔ 复核版」，拖动分界线查看修改。Blender 视频保留初版动作。单机位看不清的遮挡和深度由模型估计。|Choose “Original ↔ Revised” in any of the six scenes to compare WebGL results. Blender clips use the original motion. Depth and occluded motion are estimates."></p>
+    </section>
+
+    <section id="quickstart" class="section wrap">
+      <h2 data-t="快速上手|Quick start"></h2>
+      <p class="intro" data-t="在仓库根目录运行。只看演示时，准备好演示素材后执行最后一行即可。|Run from the repository root. For playback with the demo assets installed, only the last line is needed."></p>
+      <div class="code"><button id="copy" data-icon="copy"><span data-t="复制|Copy"></span></button>
+<pre><code id="commands">python scripts/setup_assets.py --packages-dir /path/to/release_packages
+python scripts/reconstruct.py --video match_clip.mp4 --work-dir outputs/clip_demo
+python scripts/upgrade_appearance.py --web-dir outputs/clip_demo/web
+python scripts/render_blender.py --renderer raytrace --web-dir outputs/clip_demo/web --out-dir outputs/clip_demo/blender_rt
+python demo/serve.py 8765 --local</code></pre></div>
+    </section>
+  </main>
+  <footer class="wrap"><a class="brand" href="#top"><img src="mark.svg" alt="" width="26" height="26">Soccer4D</a><a href="#top" data-t="回到顶部 ↑|Back to top ↑"></a></footer>
+</body>
+</html>
